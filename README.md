@@ -1,58 +1,61 @@
-# DeadDrop
+# deaddrop
 
-> Peer-to-peer file transfer that leaves no trace.
+Encrypted peer-to-peer file transfer. No server. No account. No logs.
 
-**DeadDrop** sends files directly between two machines — no server, no account, no logs. Files are encrypted end-to-end with ChaCha20-Poly1305. After transfer, nothing remains.
-
-## How it works
-
-```
-sender:   deaddrop send secret.zip
-
-          ✦ Transfer options:
-
-            CLI:     deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
-            Browser: http://192.168.1.5:7750
-
-receiver: opens the browser link → clicks download → done.
-          OR runs: deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
-```
-
-1. Sender runs `deaddrop send <file>` — gets a CLI code + browser link
-2. Receiver opens the link in any browser **or** uses the CLI code
-3. File transfers directly, encrypted end-to-end
-4. Link expires after one download. Nothing is stored anywhere.
+The sender gets a one-time code and a browser link. The receiver either opens the link or uses the CLI. After the file is downloaded, the code is dead.
 
 ## Install
 
-```bash
+```sh
 git clone https://github.com/open-arc/deaddrop
 cd deaddrop
 cargo build --release
-sudo cp target/release/deaddrop /usr/local/bin/
+sudo cp target/release/deaddrop /usr/local/bin/deaddrop
 ```
+
+Or download a prebuilt binary from [releases](https://github.com/open-arc/deaddrop/releases).
 
 ## Usage
 
-```bash
-# Send a file
-deaddrop send document.pdf
+**Send a file:**
+```sh
+deaddrop send secret.zip
+```
 
-# Receive via CLI
+Output:
+```
+  cli:     deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
+  browser: http://192.168.1.5:7750
+```
+
+**Receive via CLI:**
+```sh
 deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
+```
 
-# Custom ports
-deaddrop send video.mp4 --port 9000 --web-port 9001
+**Receive via browser:** open the link on any device. Click download. Done.
+
+## Options
+
+```
+deaddrop send <file> [--port <port>] [--web-port <port>]
+deaddrop recv <code> [--output <dir>]
 ```
 
 ## Security
 
-- **Encryption:** ChaCha20-Poly1305 (256-bit key)
-- **Key derivation:** SHA-256 from one-time code
-- **Transport:** Direct TCP — no relay, no middleman
-- **Web mode:** File decrypted in memory, served once, never written to disk
-- **No persistence:** Zero logs, zero history, zero traces
+- End-to-end encryption with ChaCha20-Poly1305
+- Key derived from the one-time code using SHA-256
+- Direct TCP connection — no relay, no middleman
+- File decrypted in memory on the sender side, never written to disk
+- Code expires after one use
+
+## Verify
+
+```sh
+sha256sum -c checksums.txt
+```
 
 ## License
 
-MIT — Open Arc · 2026
+MIT
