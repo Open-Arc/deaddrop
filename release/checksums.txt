@@ -1,0 +1,1 @@
+b09f8a20dfcaa8f1f7375a1360d846d44ad4d94a202c63b21fc92af9655018fd  release/deaddrop-v0.2.0-linux-x86_64

@@ -8,20 +8,23 @@
 
 ```
 sender:   deaddrop send secret.zip
-          → wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
 
-receiver: deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
-          → secret.zip saved. No traces.
+          ✦ Transfer options:
+
+            CLI:     deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
+            Browser: http://192.168.1.5:7750
+
+receiver: opens the browser link → clicks download → done.
+          OR runs: deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
 ```
 
-1. Sender runs `deaddrop send <file>` — gets a one-time code
-2. Receiver runs `deaddrop recv <code>` — file transfers directly
-3. Code expires after one use
-4. No relay server. No logs. No history.
+1. Sender runs `deaddrop send <file>` — gets a CLI code + browser link
+2. Receiver opens the link in any browser **or** uses the CLI code
+3. File transfers directly, encrypted end-to-end
+4. Link expires after one download. Nothing is stored anywhere.
 
 ## Install
 
-### From source (requires Rust)
 ```bash
 git clone https://github.com/open-arc/deaddrop
 cd deaddrop
@@ -31,24 +34,15 @@ sudo cp target/release/deaddrop /usr/local/bin/
 
 ## Usage
 
-```
-deaddrop send <FILE> [--port <PORT>]
-deaddrop recv <CODE> [--output <DIR>]
-```
-
-**Send a file:**
 ```bash
+# Send a file
 deaddrop send document.pdf
-```
 
-**Receive a file:**
-```bash
+# Receive via CLI
 deaddrop recv wolf-ghost-echo-delta-cipher-42@192.168.1.5:7749
-```
 
-**Custom port:**
-```bash
-deaddrop send video.mp4 --port 9000
+# Custom ports
+deaddrop send video.mp4 --port 9000 --web-port 9001
 ```
 
 ## Security
@@ -56,7 +50,8 @@ deaddrop send video.mp4 --port 9000
 - **Encryption:** ChaCha20-Poly1305 (256-bit key)
 - **Key derivation:** SHA-256 from one-time code
 - **Transport:** Direct TCP — no relay, no middleman
-- **No persistence:** Zero disk writes of transfer data
+- **Web mode:** File decrypted in memory, served once, never written to disk
+- **No persistence:** Zero logs, zero history, zero traces
 
 ## License
 
